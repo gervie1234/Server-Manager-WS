@@ -1,0 +1,111 @@
+@model IisMonitorViewModel
+@{
+    ViewData["Title"] = "IIS Monitor";
+}
+
+<ul class="breadcrumb">
+    <li class="breadcrumb-item"><a href="#">MONITORING</a></li>
+    <li class="breadcrumb-item active">IIS</li>
+</ul>
+
+<div class="d-flex align-items-center mb-3">
+    <h1 class="page-header mb-0">
+        IIS Monitor <small>websites, application pools, and worker processes</small>
+    </h1>
+    <a asp-action="Iis" class="btn btn-theme ms-auto"><i class="fa fa-sync-alt me-1"></i> Refresh</a>
+</div>
+
+<div class="row g-3 mb-3">
+    <div class="col-xl-3 col-md-6">
+        <div class="card h-100">
+            <div class="card-body">
+                <div class="fw-bold text-body-emphasis mb-2">IIS Service</div>
+                <span class="badge @MonitoringFormat.StatusBadge(Model.IisStatus.Status)">@Model.IisStatus.Status</span>
+                <div class="text-muted fs-12px mt-2">Installed: @(Model.IisStatus.IsInstalled ? "Yes" : "No")</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-3">
+    <div class="col-xl-4">
+        <div class="card h-100">
+            <div class="card-header fw-bold">Websites</div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-sm table-hover mb-0">
+                        <thead>
+                            <tr>
+                                <th>Name</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var site in Model.IisStatus.Websites)
+                            {
+                                <tr>
+                                    <td>@site.Name</td>
+                                    <td><span class="badge @MonitoringFormat.StatusBadge(site.Status)">@site.Status</span></td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-xl-4">
+        <div class="card h-100">
+            <div class="card-header fw-bold">Application Pools</div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-sm table-hover mb-0">
+                        <thead>
+                            <tr>
+                                <th>Name</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var pool in Model.IisStatus.ApplicationPools)
+                            {
+                                <tr>
+                                    <td>@pool.Name</td>
+                                    <td><span class="badge @MonitoringFormat.StatusBadge(pool.Status)">@pool.Status</span></td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-xl-4">
+        <div class="card h-100">
+            <div class="card-header fw-bold">Worker Processes</div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-sm table-hover mb-0">
+                        <thead>
+                            <tr>
+                                <th>PID</th>
+                                <th>App Pool</th>
+                                <th>Memory</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var worker in Model.IisStatus.WorkerProcesses)
+                            {
+                                <tr>
+                                    <td>@worker.ProcessId</td>
+                                    <td>@worker.ApplicationPool</td>
+                                    <td>@MonitoringFormat.Bytes(worker.MemoryBytes)</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

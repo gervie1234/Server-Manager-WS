@@ -1,0 +1,105 @@
+@using System.Text.Json
+@model PerformanceHistoryViewModel
+@{
+    ViewData["Title"] = "Performance History";
+    var labels = Model.History.Select(x => x.CapturedAtUtc.ToLocalTime().ToString("HH:mm")).ToArray();
+    var cpu = Model.History.Select(x => x.CpuUsagePercent).ToArray();
+    var memory = Model.History.Select(x => x.MemoryUsagePercent).ToArray();
+    var disk = Model.History.Select(x => x.DiskUsagePercent).ToArray();
+}
+
+<ul class="breadcrumb">
+    <li class="breadcrumb-item"><a href="#">MONITORING</a></li>
+    <li class="breadcrumb-item active">HISTORY</li>
+</ul>
+
+<h1 class="page-header">
+    Performance History <small>summary metrics retained by configured policy</small>
+</h1>
+
+<div class="card mb-3">
+    <div class="card-header fw-bold">Last 24 Hours</div>
+    <div class="card-body">
+        <div style="height: 340px">
+            <canvas id="historyChart"></canvas>
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <div class="table-responsive">
+            <table id="historyTable" class="table table-hover align-middle w-100">
+                <thead>
+                    <tr>
+                        <th>Captured</th>
+                        <th>CPU</th>
+                        <th>Memory</th>
+                        <th>Disk</th>
+                        <th>Top CPU Processes</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var row in Model.History.OrderByDescending(x => x.CapturedAtUtc))
+                    {
+                        <tr>
+                            <td>@row.CapturedAtUtc.ToLocalTime().ToString("yyyy-MM-dd HH:mm:ss")</td>
+                            <td>@row.CpuUsagePercent.ToString("0.##")%</td>
+                            <td>@row.MemoryUsagePercent.ToString("0.##")%</td>
+                            <td>@row.DiskUsagePercent.ToString("0.##")%</td>
+                            <td>@TopProcesses(row.TopCpuProcessesJson)</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+@functions {
+    private static string TopProcesses(string json)
+    {
+        try
+        {
+            var processes = JsonSerializer.Deserialize<List<ProcessSnapshot>>(json, new JsonSerializerOptions(JsonSerializerDefaults.Web)) ?? [];
+            return string.Join(", ", processes.Take(3).Select(x => $"{x.Name} ({x.CpuUsagePercent:0.#}%)"));
+        }
+        catch
+        {
+            return "-";
+        }
+    }
+}
+
+@section Styles {
+    <link href="~/lib/datatables.net-bs5/css/dataTables.bootstrap5.min.css" rel="stylesheet">
+}
+
+@section Scripts {
+    <script src="~/lib/chart.js/dist/chart.umd.js"></script>
+    <script src="~/lib/datatables.net/js/jquery.dataTables.min.js"></script>
+    <script src="~/lib/datatables.net-bs5/js/dataTables.bootstrap5.min.js"></script>
+    <script>
+        new Chart(document.getElementById('historyChart'), {
+            type: 'line',
+            data: {
+                labels: @Html.Raw(JsonSerializer.Serialize(labels)),
+                datasets: [
+                    { label: 'CPU', data: @Html.Raw(JsonSerializer.Serialize(cpu)), borderColor: '#1f6bff', tension: .35 },
+                    { label: 'Memory', data: @Html.Raw(JsonSerializer.Serialize(memory)), borderColor: '#20c997', tension: .35 },
+                    { label: 'Disk', data: @Html.Raw(JsonSerializer.Serialize(disk)), borderColor: '#ff9500', tension: .35 }
+                ]
+            },
+            options: {
+                maintainAspectRatio: false,
+                scales: { y: { min: 0, max: 100 } },
+                plugins: { legend: { position: 'bottom' } }
+            }
+        });
+
+        $('#historyTable').DataTable({
+            pageLength: 25,
+            order: [[0, 'desc']]
+        });
+    </script>
+}

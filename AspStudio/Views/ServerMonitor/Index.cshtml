@@ -1,0 +1,162 @@
+@model MonitoringDashboardViewModel
+@{
+    ViewData["Title"] = "Dashboard";
+}
+
+<ul class="breadcrumb">
+    <li class="breadcrumb-item"><a href="#">MONITORING</a></li>
+    <li class="breadcrumb-item active">DASHBOARD</li>
+</ul>
+
+<h1 class="page-header">
+    Server Monitor <small>live local Windows Server statistics</small>
+</h1>
+
+<div id="serverMonitorDashboard"
+     data-hub-url="@Url.Content("~/monitoringHub")"
+     data-reconnect-seconds="@Model.Settings.DashboardRefreshIntervalSeconds"
+     data-cpu-threshold="@Model.Settings.CpuThresholdPercent"
+     data-critical-cpu-threshold="@Model.Settings.CriticalCpuThresholdPercent"
+     data-memory-threshold="@Model.Settings.MemoryThresholdPercent"
+     data-disk-threshold="@Model.Settings.DiskThresholdPercent">
+    <div class="row g-3 mb-3">
+        <div class="col-xl-3 col-md-6">
+            <div class="card h-100">
+                <div class="card-body">
+                    <div class="d-flex align-items-center mb-2">
+                        <div class="fw-bold text-body-emphasis">CPU Usage</div>
+                        <span id="cpuUsageBadge" class="badge @MonitoringFormat.PercentBadge(Model.Snapshot.CpuUsagePercent, Model.Settings.CpuThresholdPercent, Model.Settings.CriticalCpuThresholdPercent) ms-auto">Live</span>
+                    </div>
+                    <div id="cpuUsage" class="fs-28px fw-bold">@Model.Snapshot.CpuUsagePercent.ToString("0.0")%</div>
+                    <div class="progress mt-2 height-4">
+                        <div id="cpuUsageProgress" class="progress-bar bg-theme" style="width:@Model.Snapshot.CpuUsagePercent%"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-3 col-md-6">
+            <div class="card h-100">
+                <div class="card-body">
+                    <div class="d-flex align-items-center mb-2">
+                        <div class="fw-bold text-body-emphasis">Memory Usage</div>
+                        <span id="memoryUsageBadge" class="badge @MonitoringFormat.PercentBadge(Model.Snapshot.MemoryUsagePercent, Model.Settings.MemoryThresholdPercent, 95) ms-auto">Live</span>
+                    </div>
+                    <div id="memoryUsage" class="fs-28px fw-bold">@Model.Snapshot.MemoryUsagePercent.ToString("0.0")%</div>
+                    <div class="text-muted fs-12px">@MonitoringFormat.Bytes(Model.Snapshot.TotalMemoryBytes - Model.Snapshot.AvailableMemoryBytes) used of @MonitoringFormat.Bytes(Model.Snapshot.TotalMemoryBytes)</div>
+                    <div class="progress mt-2 height-4">
+                        <div id="memoryUsageProgress" class="progress-bar bg-success" style="width:@Model.Snapshot.MemoryUsagePercent%"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-3 col-md-6">
+            <div class="card h-100">
+                <div class="card-body">
+                    <div class="d-flex align-items-center mb-2">
+                        <div class="fw-bold text-body-emphasis">Disk Usage</div>
+                        <span id="diskUsageBadge" class="badge @MonitoringFormat.PercentBadge(Model.Snapshot.DiskUsagePercent, Model.Settings.DiskThresholdPercent, 95) ms-auto">Live</span>
+                    </div>
+                    <div id="diskUsage" class="fs-28px fw-bold">@Model.Snapshot.DiskUsagePercent.ToString("0.0")%</div>
+                    <div class="progress mt-2 height-4">
+                        <div id="diskUsageProgress" class="progress-bar bg-warning" style="width:@Model.Snapshot.DiskUsagePercent%"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-3 col-md-6">
+            <div class="card h-100">
+                <div class="card-body">
+                    <div class="fw-bold text-body-emphasis mb-2">IIS Status</div>
+                    <div><span id="iisStatusBadge" class="badge @MonitoringFormat.StatusBadge(Model.Snapshot.IisStatus.Status)">@Model.Snapshot.IisStatus.Status</span></div>
+                    <div class="text-muted fs-12px mt-2">Installed: @(Model.Snapshot.IisStatus.IsInstalled ? "Yes" : "No")</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-3 mb-3">
+        <div class="col-xl-3 col-md-6">
+            <div class="card h-100">
+                <div class="card-body">
+                    <div class="fw-bold text-body-emphasis mb-2">Server Uptime</div>
+                    <div id="serverUptime" class="fs-24px fw-bold">@MonitoringFormat.Duration(Model.Snapshot.Uptime)</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-3 col-md-6">
+            <div class="card h-100">
+                <div class="card-body">
+                    <div class="fw-bold text-body-emphasis mb-2">Running Processes</div>
+                    <div id="runningProcesses" class="fs-24px fw-bold">@Model.Snapshot.RunningProcessCount</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-3 col-md-6">
+            <div class="card h-100">
+                <div class="card-body">
+                    <div class="fw-bold text-body-emphasis mb-2">Running Services</div>
+                    <div id="runningServices" class="fs-24px fw-bold">@Model.Snapshot.RunningServiceCount</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-3 col-md-6">
+            <div class="card h-100">
+                <div class="card-body">
+                    <div class="fw-bold text-body-emphasis mb-2">Last Update</div>
+                    <div id="lastUpdateTime" class="fs-18px fw-bold">@Model.Snapshot.LastUpdateText</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-3">
+        <div class="col-xl-8">
+            <div class="card h-100">
+                <div class="card-header fw-bold">Performance History</div>
+                <div class="card-body">
+                    <div style="height: 320px">
+                        <canvas id="resourceHistoryChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-4">
+            <div class="card h-100">
+                <div class="card-header fw-bold">Watched Services</div>
+                <div class="card-body">
+                    @if (Model.Snapshot.WatchedServices.Count == 0)
+                    {
+                        <div class="text-muted">No watched services configured.</div>
+                    }
+                    else
+                    {
+                        <div class="table-responsive">
+                            <table class="table table-sm table-hover mb-0">
+                                <thead>
+                                    <tr>
+                                        <th>Service</th>
+                                        <th>Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var service in Model.Snapshot.WatchedServices)
+                                    {
+                                        <tr>
+                                            <td>@service.ServiceName</td>
+                                            <td><span class="badge @MonitoringFormat.StatusBadge(service.Status)">@service.Status</span></td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/lib/chart.js/dist/chart.umd.js"></script>
+    <script src="~/js/server-monitor-dashboard.js"></script>
+}

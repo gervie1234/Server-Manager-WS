@@ -1,0 +1,230 @@
+.svm-header .svm-brand {
+  gap: .625rem;
+  padding-right: .75rem;
+}
+
+.svm-brand-logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 0;
+  min-width: 0;
+  text-decoration: none;
+}
+
+.svm-brand-logo:hover {
+  text-decoration: none;
+}
+
+.svm-brand-mark {
+  width: 2.125rem;
+  height: 2.125rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 7px;
+  background: var(--bs-theme);
+  color: var(--bs-theme-color);
+  font-size: .75rem;
+  font-weight: 800;
+  letter-spacing: 0;
+}
+
+.svm-status {
+  display: inline-flex;
+  align-items: center;
+  gap: .375rem;
+  padding: .275rem .6rem;
+  border: 1px solid var(--bs-border-color);
+  border-radius: 999px;
+  color: rgba(var(--bs-app-header-color-rgb), .78);
+  font-size: .75rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.svm-status i {
+  font-size: .5rem;
+}
+
+.svm-header-menu {
+  min-width: 0;
+}
+
+.svm-search {
+  position: relative;
+  width: min(46vw, 46rem);
+  max-width: 44rem;
+}
+
+.svm-search .form-control {
+  border-radius: 7px;
+}
+
+.svm-search-results {
+  display: none;
+  width: 100%;
+  max-height: 26rem;
+  overflow: auto;
+  margin-top: .5rem;
+  padding: .35rem;
+}
+
+.svm-search-results.show {
+  display: block;
+}
+
+.svm-search-item {
+  display: flex;
+  align-items: flex-start;
+  gap: .75rem;
+  padding: .65rem .7rem;
+  color: var(--bs-body-color);
+  text-decoration: none;
+  border-radius: 6px;
+}
+
+.svm-search-item:hover,
+.svm-search-item:focus {
+  background: var(--bs-light);
+  color: var(--bs-body-color);
+  text-decoration: none;
+}
+
+[data-bs-theme=dark] .svm-search-item:hover,
+[data-bs-theme=dark] .svm-search-item:focus {
+  background: rgba(var(--bs-white-rgb), .08);
+}
+
+.svm-search-icon-box,
+.svm-notification-icon-box {
+  width: 2rem;
+  height: 2rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  border-radius: 7px;
+  background: rgba(var(--bs-theme-rgb), .1);
+  color: var(--bs-theme);
+}
+
+.svm-search-title {
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.svm-search-meta {
+  color: rgba(var(--bs-body-color-rgb), .55);
+  font-size: .75rem;
+}
+
+.svm-icon-link {
+  position: relative;
+}
+
+.svm-icon-link .menu-label {
+  min-width: 1.125rem;
+  height: 1.125rem;
+  padding: 0 .25rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  font-size: .6875rem;
+  line-height: 1;
+}
+
+.svm-notification-menu {
+  width: min(24rem, calc(100vw - 1rem));
+  padding-top: 0;
+}
+
+.svm-notification-item {
+  display: flex;
+  gap: .75rem;
+  padding: .75rem 1rem;
+  border-top: 1px solid var(--bs-border-color);
+}
+
+.svm-notification-item.is-unread {
+  background: rgba(var(--bs-theme-rgb), .08);
+}
+
+.svm-notification-body {
+  min-width: 0;
+  flex: 1;
+}
+
+.svm-notification-title {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  font-size: .75rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  color: rgba(var(--bs-body-color-rgb), .65);
+}
+
+.svm-notification-desc {
+  margin-top: .15rem;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.svm-notification-time {
+  margin-top: .25rem;
+  color: rgba(var(--bs-body-color-rgb), .55);
+  font-size: .75rem;
+}
+
+.svm-mark-read {
+  border: 0;
+  background: transparent;
+  color: var(--bs-theme);
+  font-size: .75rem;
+  font-weight: 700;
+  padding: .15rem 0;
+}
+
+.svm-action-menu {
+  min-width: 16rem;
+}
+
+.svm-profile-link .menu-text {
+  max-width: 14rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.svm-empty-state {
+  padding: .8rem 1rem;
+  color: rgba(var(--bs-body-color-rgb), .55);
+  font-size: .8125rem;
+}
+
+@media (max-width: 1199.98px) {
+  .svm-search {
+    width: min(42vw, 30rem);
+  }
+}
+
+@media (max-width: 767.98px) {
+  .svm-search {
+    width: 40vw;
+  }
+
+  .svm-profile-link .menu-text {
+    display: none;
+  }
+}
+
+@media (max-width: 575.98px) {
+  .svm-status {
+    display: none;
+  }
+
+  .svm-search {
+    display: none;
+  }
+}

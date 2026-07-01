@@ -1,0 +1,186 @@
+@using Microsoft.AspNetCore.Identity
+@using System.Security.Claims
+@inject SignInManager<IdentityUser> SignInManager
+@inject UserManager<IdentityUser> UserManager
+@{
+    var isSignedIn = SignInManager.IsSignedIn(User);
+    var currentUser = isSignedIn ? await UserManager.GetUserAsync(User) : null;
+    var fullName = User.FindFirstValue("FullName");
+    if (string.IsNullOrWhiteSpace(fullName))
+    {
+        var givenName = User.FindFirstValue(ClaimTypes.GivenName);
+        var surname = User.FindFirstValue(ClaimTypes.Surname);
+        fullName = string.Join(" ", new[] { givenName, surname }.Where(x => !string.IsNullOrWhiteSpace(x)));
+    }
+
+    var displayName = !string.IsNullOrWhiteSpace(fullName)
+        ? fullName
+        : currentUser?.Email ?? User.Identity?.Name ?? "Account";
+}
+
+<!-- BEGIN #header -->
+<div id="header"
+     class="app-header svm-header"
+     data-svm-header
+     data-state-url="@Url.Action("State", "Header")"
+     data-mark-read-url="@Url.Action("MarkAsRead", "Header")"
+     data-mark-all-read-url="@Url.Action("MarkAllAsRead", "Header")"
+     data-hub-url="@Url.Content("~/monitoringHub")">
+    <!-- BEGIN mobile-toggler -->
+    <div class="mobile-toggler">
+        @if (ViewData["AppTopNav"] != null && ViewData["AppWithoutSidebar"] != null)
+        {
+            <button type="button" class="menu-toggler" data-toggle="top-nav-mobile">
+                <span class="bar"></span>
+                <span class="bar"></span>
+            </button>
+        }
+        else
+        {
+            <button type="button" class="menu-toggler" data-toggle="sidebar-mobile">
+                <span class="bar"></span>
+                <span class="bar"></span>
+            </button>
+        }
+    </div>
+    <!-- END mobile-toggler -->
+
+    <!-- BEGIN brand -->
+    <div class="brand svm-brand">
+        <div class="desktop-toggler">
+            @if (ViewData["AppWithoutSidebar"] == null)
+            {
+                <button type="button" class="menu-toggler" data-toggle="sidebar-minify">
+                    <span class="bar"></span>
+                    <span class="bar"></span>
+                </button>
+            }
+            else
+            {
+                <button type="button" class="menu-toggler">
+                    <span class="bar"></span>
+                    <span class="bar"></span>
+                </button>
+            }
+        </div>
+
+        <a asp-controller="ServerMonitor" asp-action="Index" class="brand-logo svm-brand-logo">
+            <span class="svm-brand-mark" aria-label="SVM">SVM</span>
+        </a>
+
+        <div class="svm-status" data-svm-status>
+            <i class="fa fa-circle text-warning"></i>
+            <span>Starting</span>
+        </div>
+    </div>
+    <!-- END brand -->
+
+    <!-- BEGIN menu -->
+    <div class="menu svm-header-menu">
+        @if (isSignedIn)
+        {
+            <form class="menu-search svm-search" method="get" autocomplete="off" data-svm-search-form>
+                <div class="menu-search-icon"><i class="fa fa-search"></i></div>
+                <div class="menu-search-input">
+                    <input type="search"
+                           class="form-control"
+                           placeholder="Search server..."
+                           aria-label="Global search"
+                           data-svm-search-input
+                           data-search-url="@Url.Action("Search", "Header")">
+                </div>
+                <div class="dropdown-menu svm-search-results" data-svm-search-results>
+                    <div class="svm-empty-state">Type at least 2 characters.</div>
+                </div>
+            </form>
+
+            <div class="menu-item dropdown d-none d-md-flex">
+                <a href="#" data-bs-toggle="dropdown" data-display="static" class="menu-link svm-icon-link" aria-label="Quick actions">
+                    <div class="menu-icon"><i class="fa fa-bolt nav-icon"></i></div>
+                </a>
+                <div class="dropdown-menu dropdown-menu-end svm-action-menu">
+                    <h6 class="dropdown-header text-body-emphasis">Quick Actions</h6>
+                    <a class="dropdown-item d-flex align-items-center" asp-controller="ServerMonitor" asp-action="Index">
+                        Refresh Dashboard <i class="fa fa-gauge-high fa-fw ms-auto text-body text-opacity-50"></i>
+                    </a>
+                    <a class="dropdown-item d-flex align-items-center" asp-controller="ServerMonitor" asp-action="Processes">
+                        Refresh Process List <i class="fa fa-microchip fa-fw ms-auto text-body text-opacity-50"></i>
+                    </a>
+                    <form asp-controller="Header" asp-action="RestartMonitoring" method="post" class="m-0">
+                        <button type="submit" class="dropdown-item d-flex align-items-center">
+                            Restart Monitoring Service <i class="fa fa-rotate-right fa-fw ms-auto text-body text-opacity-50"></i>
+                        </button>
+                    </form>
+                    <button type="button" class="dropdown-item d-flex align-items-center" data-svm-mark-all-read>
+                        Clear Notifications <i class="fa fa-check-double fa-fw ms-auto text-body text-opacity-50"></i>
+                    </button>
+                </div>
+            </div>
+
+            <div class="menu-item dropdown">
+                <a href="#" data-bs-toggle="dropdown" data-display="static" class="menu-link svm-icon-link" aria-label="Notifications">
+                    <div class="menu-icon"><i class="fa fa-bell nav-icon"></i></div>
+                    <div class="menu-label d-none" data-svm-alert-count>0</div>
+                </a>
+                <div class="dropdown-menu dropdown-menu-end dropdown-notification svm-notification-menu">
+                    <div class="d-flex align-items-center px-3 pt-3 pb-2">
+                        <div>
+                            <h6 class="text-body-emphasis mb-0">Notifications</h6>
+                            <div class="text-body text-opacity-50 fs-12px">Critical, warnings, and server info</div>
+                        </div>
+                        <button type="button" class="btn btn-sm btn-link ms-auto px-0 text-decoration-none" data-svm-mark-all-read>Mark all</button>
+                    </div>
+                    <div data-svm-notification-list>
+                        <div class="dropdown-notification-item">
+                            <div class="svm-empty-state">Loading notifications...</div>
+                        </div>
+                    </div>
+                    <div class="p-2 text-center border-top">
+                        <a asp-controller="ServerMonitor" asp-action="Alerts" class="text-body-emphasis text-opacity-75 text-decoration-none">View All Alerts</a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="menu-item dropdown">
+                <a href="#" data-bs-toggle="dropdown" data-display="static" class="menu-link svm-profile-link">
+                    <div class="menu-img online">
+                        <div class="d-flex align-items-center justify-content-center w-100 h-100 bg-gray-800 text-gray-300 rounded-circle overflow-hidden">
+                            <i class="fa fa-user"></i>
+                        </div>
+                    </div>
+                    <div class="menu-text" data-svm-user-display>@displayName</div>
+                </a>
+                <div class="dropdown-menu dropdown-menu-end me-lg-3">
+                    <a class="dropdown-item d-flex align-items-center" asp-area="Identity" asp-page="/Account/Manage/Index">
+                        My Profile <i class="fa fa-user-circle fa-fw ms-auto text-body text-opacity-50"></i>
+                    </a>
+                    <a class="dropdown-item d-flex align-items-center" asp-controller="ServerMonitor" asp-action="Settings">
+                        Settings <i class="fa fa-sliders fa-fw ms-auto text-body text-opacity-50"></i>
+                    </a>
+                    <a class="dropdown-item d-flex align-items-center" asp-area="Identity" asp-page="/Account/Manage/ChangePassword">
+                        Change Password <i class="fa fa-key fa-fw ms-auto text-body text-opacity-50"></i>
+                    </a>
+                    <div class="dropdown-divider"></div>
+                    <form asp-area="Identity" asp-page="/Account/Logout" asp-route-returnUrl="@Url.Action("Index", "Home", new { area = "" })" method="post" class="m-0">
+                        <button type="submit" class="dropdown-item d-flex align-items-center">
+                            Logout <i class="fa fa-right-from-bracket fa-fw ms-auto text-body text-opacity-50"></i>
+                        </button>
+                    </form>
+                </div>
+            </div>
+        }
+        else
+        {
+            <div class="menu-item">
+                <a class="menu-link" asp-area="Identity" asp-page="/Account/Login">
+                    <div class="menu-icon"><i class="fa fa-right-to-bracket"></i></div>
+                    <div class="menu-text">Login</div>
+                </a>
+            </div>
+        }
+    </div>
+    <!-- END menu -->
+
+    @Html.AntiForgeryToken()
+</div>
+<!-- END #header -->

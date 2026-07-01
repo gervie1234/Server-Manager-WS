@@ -1,0 +1,85 @@
+@model ProcessMonitorViewModel
+@{
+    ViewData["Title"] = "Process Monitor";
+}
+
+<ul class="breadcrumb">
+    <li class="breadcrumb-item"><a href="#">MONITORING</a></li>
+    <li class="breadcrumb-item active">PROCESSES</li>
+</ul>
+
+<div class="d-flex align-items-center mb-3">
+    <h1 class="page-header mb-0">
+        Process Monitor <small>local process activity</small>
+    </h1>
+    <a asp-action="Processes" asp-route-processName="@Model.ProcessName" class="btn btn-theme ms-auto"><i class="fa fa-sync-alt me-1"></i> Refresh</a>
+</div>
+
+<div class="card mb-3">
+    <div class="card-body">
+        <form method="get" class="row g-2 align-items-end">
+            <div class="col-md-6 col-lg-4">
+                <label class="form-label">Filter by process name</label>
+                <input name="processName" value="@Model.ProcessName" class="form-control" placeholder="e.g. w3wp">
+            </div>
+            <div class="col-auto">
+                <button type="submit" class="btn btn-theme"><i class="fa fa-search me-1"></i> Search</button>
+            </div>
+            <div class="col-auto">
+                <a asp-action="Processes" class="btn btn-default">Clear</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <div class="table-responsive">
+            <table id="processesTable" class="table table-hover align-middle w-100">
+                <thead>
+                    <tr>
+                        <th>Process Name</th>
+                        <th>PID</th>
+                        <th>CPU Usage</th>
+                        <th>Memory Usage</th>
+                        <th>Threads</th>
+                        <th>Handles</th>
+                        <th>Start Time</th>
+                        <th>Running Time</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var process in Model.Processes)
+                    {
+                        var highCpu = process.CpuUsagePercent >= 80;
+                        <tr class="@(highCpu ? "table-danger" : "")">
+                            <td class="fw-semibold">@process.Name</td>
+                            <td>@process.ProcessId</td>
+                            <td><span class="badge @MonitoringFormat.PercentBadge(process.CpuUsagePercent, 60, 80)">@process.CpuUsagePercent.ToString("0.##")%</span></td>
+                            <td>@MonitoringFormat.Bytes(process.MemoryBytes)</td>
+                            <td>@process.ThreadCount</td>
+                            <td>@process.HandleCount</td>
+                            <td>@(process.StartTime?.ToString("yyyy-MM-dd HH:mm:ss") ?? "-")</td>
+                            <td>@MonitoringFormat.Duration(process.RunningTime)</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+@section Styles {
+    <link href="~/lib/datatables.net-bs5/css/dataTables.bootstrap5.min.css" rel="stylesheet">
+}
+
+@section Scripts {
+    <script src="~/lib/datatables.net/js/jquery.dataTables.min.js"></script>
+    <script src="~/lib/datatables.net-bs5/js/dataTables.bootstrap5.min.js"></script>
+    <script>
+        $('#processesTable').DataTable({
+            pageLength: 25,
+            order: [[2, 'desc']]
+        });
+    </script>
+}

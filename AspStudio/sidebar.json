@@ -1,0 +1,60 @@
+{
+  "sidebarMenu": [
+    {
+      "text": "Navigation",
+      "is_header": true
+    },
+    {
+      "controller": "ServerMonitor",
+      "icon": "fa fa-server",
+      "text": "Server Monitor",
+      "children": [
+        {
+          "controller": "ServerMonitor",
+          "action": "Index",
+          "text": "Dashboard"
+        },
+        {
+          "controller": "ServerMonitor",
+          "action": "Processes",
+          "text": "Process Monitor"
+        },
+        {
+          "controller": "ServerMonitor",
+          "action": "Services",
+          "text": "Windows Services"
+        },
+        {
+          "controller": "ServerMonitor",
+          "action": "ScheduledTasks",
+          "text": "Scheduled Tasks"
+        },
+        {
+          "controller": "ServerMonitor",
+          "action": "Iis",
+          "text": "IIS Monitor"
+        },
+        {
+          "controller": "ServerMonitor",
+          "action": "Events",
+          "text": "Event Viewer"
+        },
+        {
+          "controller": "ServerMonitor",
+          "action": "History",
+          "text": "Performance History"
+        },
+        {
+          "controller": "ServerMonitor",
+          "action": "Alerts",
+          "text": "Alerts"
+        },
+        {
+          "controller": "ServerMonitor",
+          "action": "Settings",
+          "text": "Settings"
+        }
+      ]
+    }
+  ]
+}

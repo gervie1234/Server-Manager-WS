@@ -1,0 +1,133 @@
+@model EventViewerViewModel
+@{
+    ViewData["Title"] = "Event Viewer";
+}
+
+<ul class="breadcrumb">
+    <li class="breadcrumb-item"><a href="#">MONITORING</a></li>
+    <li class="breadcrumb-item active">EVENT VIEWER</li>
+</ul>
+
+<h1 class="page-header">
+    Event Viewer <small>recent System and Application warnings, errors, and critical events</small>
+</h1>
+
+<div class="card mb-3">
+    <div class="card-body">
+        <form method="get" class="row g-2 align-items-end">
+            <div class="col-md-3">
+                <label class="form-label">From Date</label>
+                <input type="date" name="fromDate" value="@(Model.FromDate?.ToString("yyyy-MM-dd"))" class="form-control">
+            </div>
+            <div class="col-md-2">
+                <label class="form-label">Severity</label>
+                <select name="severity" class="form-select">
+                    <option value="">All</option>
+                    @if (Model.Severity == "Critical")
+                    {
+                        <option value="Critical" selected>Critical</option>
+                    }
+                    else
+                    {
+                        <option value="Critical">Critical</option>
+                    }
+                    @if (Model.Severity == "Error")
+                    {
+                        <option value="Error" selected>Error</option>
+                    }
+                    else
+                    {
+                        <option value="Error">Error</option>
+                    }
+                    @if (Model.Severity == "Warning")
+                    {
+                        <option value="Warning" selected>Warning</option>
+                    }
+                    else
+                    {
+                        <option value="Warning">Warning</option>
+                    }
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label">Log</label>
+                <select name="logName" class="form-select">
+                    <option value="">All</option>
+                    @if (Model.LogName == "System")
+                    {
+                        <option value="System" selected>System</option>
+                    }
+                    else
+                    {
+                        <option value="System">System</option>
+                    }
+                    @if (Model.LogName == "Application")
+                    {
+                        <option value="Application" selected>Application</option>
+                    }
+                    else
+                    {
+                        <option value="Application">Application</option>
+                    }
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label">Source</label>
+                <input name="source" value="@Model.Source" class="form-control" placeholder="Source contains">
+            </div>
+            <div class="col-auto">
+                <button type="submit" class="btn btn-theme"><i class="fa fa-filter me-1"></i> Filter</button>
+            </div>
+            <div class="col-auto">
+                <a asp-action="Events" class="btn btn-default">Clear</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <div class="table-responsive">
+            <table id="eventsTable" class="table table-hover align-middle w-100">
+                <thead>
+                    <tr>
+                        <th>Time</th>
+                        <th>Log</th>
+                        <th>Severity</th>
+                        <th>Source</th>
+                        <th>Event ID</th>
+                        <th>Message</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var entry in Model.Entries)
+                    {
+                        <tr>
+                            <td>@(entry.TimeCreated?.ToString("yyyy-MM-dd HH:mm:ss") ?? "-")</td>
+                            <td>@entry.LogName</td>
+                            <td><span class="badge @MonitoringFormat.StatusBadge(entry.Severity)">@entry.Severity</span></td>
+                            <td>@entry.Source</td>
+                            <td>@entry.EventId</td>
+                            <td class="text-truncate" style="max-width: 520px">@entry.Message</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+@section Styles {
+    <link href="~/lib/datatables.net-bs5/css/dataTables.bootstrap5.min.css" rel="stylesheet">
+}
+
+@section Scripts {
+    <script src="~/lib/datatables.net/js/jquery.dataTables.min.js"></script>
+    <script src="~/lib/datatables.net-bs5/js/dataTables.bootstrap5.min.js"></script>
+    <script>
+        $('#eventsTable').DataTable({
+            pageLength: 25,
+            order: [[0, 'desc']]
+        });
+    </script>
+}

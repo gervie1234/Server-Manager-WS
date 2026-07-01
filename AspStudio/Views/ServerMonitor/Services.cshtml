@@ -1,0 +1,61 @@
+@model ServicesViewModel
+@{
+    ViewData["Title"] = "Windows Services";
+}
+
+<ul class="breadcrumb">
+    <li class="breadcrumb-item"><a href="#">MONITORING</a></li>
+    <li class="breadcrumb-item active">WINDOWS SERVICES</li>
+</ul>
+
+<div class="d-flex align-items-center mb-3">
+    <h1 class="page-header mb-0">
+        Windows Services <small>local service state and startup configuration</small>
+    </h1>
+    <a asp-action="Services" class="btn btn-theme ms-auto"><i class="fa fa-sync-alt me-1"></i> Refresh</a>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <div class="table-responsive">
+            <table id="servicesTable" class="table table-hover align-middle w-100">
+                <thead>
+                    <tr>
+                        <th>Service Name</th>
+                        <th>Display Name</th>
+                        <th>Status</th>
+                        <th>Startup Type</th>
+                        <th>Running Time</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var service in Model.Services)
+                    {
+                        <tr>
+                            <td class="fw-semibold">@service.ServiceName</td>
+                            <td>@service.DisplayName</td>
+                            <td><span class="badge @MonitoringFormat.StatusBadge(service.Status)">@service.Status</span></td>
+                            <td>@service.StartupType</td>
+                            <td>@MonitoringFormat.Duration(service.RunningTime)</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+@section Styles {
+    <link href="~/lib/datatables.net-bs5/css/dataTables.bootstrap5.min.css" rel="stylesheet">
+}
+
+@section Scripts {
+    <script src="~/lib/datatables.net/js/jquery.dataTables.min.js"></script>
+    <script src="~/lib/datatables.net-bs5/js/dataTables.bootstrap5.min.js"></script>
+    <script>
+        $('#servicesTable').DataTable({
+            pageLength: 25,
+            order: [[1, 'asc']]
+        });
+    </script>
+}

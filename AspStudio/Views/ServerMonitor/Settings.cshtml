@@ -1,0 +1,143 @@
+@model MonitoringSettingsViewModel
+@{
+    ViewData["Title"] = "Settings";
+}
+
+<ul class="breadcrumb">
+    <li class="breadcrumb-item"><a href="#">MONITORING</a></li>
+    <li class="breadcrumb-item active">SETTINGS</li>
+</ul>
+
+<h1 class="page-header">
+    Monitoring Settings <small>runtime thresholds and notification configuration</small>
+</h1>
+
+@if (TempData["StatusMessage"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show">
+        @TempData["StatusMessage"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+}
+
+<form method="post">
+    @Html.AntiForgeryToken()
+    <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+    <div class="row g-3">
+        <div class="col-xl-6">
+            <div class="card h-100">
+                <div class="card-header fw-bold">Intervals</div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <label asp-for="MonitoringIntervalSeconds" class="form-label">Monitoring Interval (seconds)</label>
+                        <input asp-for="MonitoringIntervalSeconds" class="form-control">
+                        <span asp-validation-for="MonitoringIntervalSeconds" class="text-danger"></span>
+                    </div>
+                    <div class="mb-3">
+                        <label asp-for="DashboardRefreshIntervalSeconds" class="form-label">Dashboard Refresh Interval (seconds)</label>
+                        <input asp-for="DashboardRefreshIntervalSeconds" class="form-control">
+                        <span asp-validation-for="DashboardRefreshIntervalSeconds" class="text-danger"></span>
+                    </div>
+                    <div class="mb-3">
+                        <label asp-for="PerformanceHistoryIntervalSeconds" class="form-label">History Interval (seconds)</label>
+                        <input asp-for="PerformanceHistoryIntervalSeconds" class="form-control">
+                        <span asp-validation-for="PerformanceHistoryIntervalSeconds" class="text-danger"></span>
+                    </div>
+                    <div class="mb-0">
+                        <label asp-for="HistoryRetentionDays" class="form-label">History Retention (days)</label>
+                        <input asp-for="HistoryRetentionDays" class="form-control">
+                        <span asp-validation-for="HistoryRetentionDays" class="text-danger"></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-6">
+            <div class="card h-100">
+                <div class="card-header fw-bold">Thresholds</div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <label asp-for="CpuThresholdPercent" class="form-label">CPU Threshold (%)</label>
+                        <input asp-for="CpuThresholdPercent" class="form-control">
+                        <span asp-validation-for="CpuThresholdPercent" class="text-danger"></span>
+                    </div>
+                    <div class="mb-3">
+                        <label asp-for="CriticalCpuThresholdPercent" class="form-label">Critical CPU Threshold (%)</label>
+                        <input asp-for="CriticalCpuThresholdPercent" class="form-control">
+                        <span asp-validation-for="CriticalCpuThresholdPercent" class="text-danger"></span>
+                    </div>
+                    <div class="mb-3">
+                        <label asp-for="MemoryThresholdPercent" class="form-label">Memory Threshold (%)</label>
+                        <input asp-for="MemoryThresholdPercent" class="form-control">
+                        <span asp-validation-for="MemoryThresholdPercent" class="text-danger"></span>
+                    </div>
+                    <div class="mb-3">
+                        <label asp-for="DiskThresholdPercent" class="form-label">Disk Threshold (%)</label>
+                        <input asp-for="DiskThresholdPercent" class="form-control">
+                        <span asp-validation-for="DiskThresholdPercent" class="text-danger"></span>
+                    </div>
+                    <div class="mb-0">
+                        <label asp-for="AlertPersistenceSeconds" class="form-label">Alert Persistence (seconds)</label>
+                        <input asp-for="AlertPersistenceSeconds" class="form-control">
+                        <span asp-validation-for="AlertPersistenceSeconds" class="text-danger"></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-6">
+            <div class="card h-100">
+                <div class="card-header fw-bold">Snapshots</div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <label asp-for="TopProcessSampleSize" class="form-label">History Top Process Count</label>
+                        <input asp-for="TopProcessSampleSize" class="form-control">
+                        <span asp-validation-for="TopProcessSampleSize" class="text-danger"></span>
+                    </div>
+                    <div class="mb-3">
+                        <label asp-for="DiagnosticProcessSampleSize" class="form-label">Diagnostic Process Count</label>
+                        <input asp-for="DiagnosticProcessSampleSize" class="form-control">
+                        <span asp-validation-for="DiagnosticProcessSampleSize" class="text-danger"></span>
+                    </div>
+                    <div class="mb-3">
+                        <label asp-for="EventLogLookbackMinutes" class="form-label">Event Log Lookback (minutes)</label>
+                        <input asp-for="EventLogLookbackMinutes" class="form-control">
+                        <span asp-validation-for="EventLogLookbackMinutes" class="text-danger"></span>
+                    </div>
+                    <div class="mb-0">
+                        <label asp-for="WatchedServices" class="form-label">Watched Services</label>
+                        <textarea asp-for="WatchedServices" class="form-control" rows="5" placeholder="One service name per line"></textarea>
+                        <span asp-validation-for="WatchedServices" class="text-danger"></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-6">
+            <div class="card h-100">
+                <div class="card-header fw-bold">Telegram Notifications</div>
+                <div class="card-body">
+                    <div class="form-check form-switch mb-3">
+                        <input asp-for="TelegramEnabled" class="form-check-input">
+                        <label asp-for="TelegramEnabled" class="form-check-label">Enable Notifications</label>
+                    </div>
+                    <div class="mb-3">
+                        <label asp-for="TelegramBotToken" class="form-label">Bot Token</label>
+                        <input asp-for="TelegramBotToken" class="form-control" autocomplete="off">
+                        <span asp-validation-for="TelegramBotToken" class="text-danger"></span>
+                    </div>
+                    <div class="mb-0">
+                        <label asp-for="TelegramChatId" class="form-label">Chat ID</label>
+                        <input asp-for="TelegramChatId" class="form-control" autocomplete="off">
+                        <span asp-validation-for="TelegramChatId" class="text-danger"></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="mt-3">
+        <button type="submit" class="btn btn-theme"><i class="fa fa-save me-1"></i> Save Settings</button>
+    </div>
+</form>

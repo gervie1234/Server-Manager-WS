@@ -1,0 +1,61 @@
+@model ScheduledTasksViewModel
+@{
+    ViewData["Title"] = "Scheduled Tasks";
+}
+
+<ul class="breadcrumb">
+    <li class="breadcrumb-item"><a href="#">MONITORING</a></li>
+    <li class="breadcrumb-item active">SCHEDULED TASKS</li>
+</ul>
+
+<div class="d-flex align-items-center mb-3">
+    <h1 class="page-header mb-0">
+        Scheduled Tasks <small>local task scheduler activity</small>
+    </h1>
+    <a asp-action="ScheduledTasks" class="btn btn-theme ms-auto"><i class="fa fa-sync-alt me-1"></i> Refresh</a>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <div class="table-responsive">
+            <table id="tasksTable" class="table table-hover align-middle w-100">
+                <thead>
+                    <tr>
+                        <th>Task Name</th>
+                        <th>Status</th>
+                        <th>Last Run</th>
+                        <th>Next Run</th>
+                        <th>Last Result</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var task in Model.Tasks)
+                    {
+                        <tr>
+                            <td class="fw-semibold">@task.TaskName</td>
+                            <td><span class="badge @MonitoringFormat.StatusBadge(task.Status)">@task.Status</span></td>
+                            <td>@(task.LastRun?.ToString("yyyy-MM-dd HH:mm:ss") ?? "-")</td>
+                            <td>@(task.NextRun?.ToString("yyyy-MM-dd HH:mm:ss") ?? "-")</td>
+                            <td>@task.LastResult</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+@section Styles {
+    <link href="~/lib/datatables.net-bs5/css/dataTables.bootstrap5.min.css" rel="stylesheet">
+}
+
+@section Scripts {
+    <script src="~/lib/datatables.net/js/jquery.dataTables.min.js"></script>
+    <script src="~/lib/datatables.net-bs5/js/dataTables.bootstrap5.min.js"></script>
+    <script>
+        $('#tasksTable').DataTable({
+            pageLength: 25,
+            order: [[0, 'asc']]
+        });
+    </script>
+}

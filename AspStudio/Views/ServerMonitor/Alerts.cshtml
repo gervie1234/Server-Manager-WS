@@ -1,0 +1,64 @@
+@model AlertsViewModel
+@{
+    ViewData["Title"] = "Alerts";
+}
+
+<ul class="breadcrumb">
+    <li class="breadcrumb-item"><a href="#">MONITORING</a></li>
+    <li class="breadcrumb-item active">ALERTS</li>
+</ul>
+
+<h1 class="page-header">
+    Alerts <small>threshold breaches, recovery state, and diagnostic snapshot references</small>
+</h1>
+
+<div class="card">
+    <div class="card-body">
+        <div class="table-responsive">
+            <table id="alertsTable" class="table table-hover align-middle w-100">
+                <thead>
+                    <tr>
+                        <th>Status</th>
+                        <th>Severity</th>
+                        <th>Type</th>
+                        <th>Message</th>
+                        <th>Started</th>
+                        <th>Triggered</th>
+                        <th>Recovered</th>
+                        <th>Snapshot</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var alert in Model.Alerts)
+                    {
+                        <tr>
+                            <td><span class="badge @(alert.IsActive ? "bg-danger" : "bg-success")">@(alert.IsActive ? "Active" : "Recovered")</span></td>
+                            <td><span class="badge @MonitoringFormat.StatusBadge(alert.Severity)">@alert.Severity</span></td>
+                            <td>@alert.AlertType</td>
+                            <td>@alert.Message</td>
+                            <td>@alert.StartedAtUtc.ToLocalTime().ToString("yyyy-MM-dd HH:mm:ss")</td>
+                            <td>@alert.TriggeredAtUtc.ToLocalTime().ToString("yyyy-MM-dd HH:mm:ss")</td>
+                            <td>@(alert.RecoveredAtUtc?.ToLocalTime().ToString("yyyy-MM-dd HH:mm:ss") ?? "-")</td>
+                            <td>@(alert.DiagnosticSnapshotId?.ToString() ?? "-")</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+@section Styles {
+    <link href="~/lib/datatables.net-bs5/css/dataTables.bootstrap5.min.css" rel="stylesheet">
+}
+
+@section Scripts {
+    <script src="~/lib/datatables.net/js/jquery.dataTables.min.js"></script>
+    <script src="~/lib/datatables.net-bs5/js/dataTables.bootstrap5.min.js"></script>
+    <script>
+        $('#alertsTable').DataTable({
+            pageLength: 25,
+            order: [[5, 'desc']]
+        });
+    </script>
+}
